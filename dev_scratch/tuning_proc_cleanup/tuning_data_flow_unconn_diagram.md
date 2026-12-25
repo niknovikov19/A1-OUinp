@@ -1,6 +1,6 @@
 # Background tuning data flow
 
-The numbered stages follow [Tuning data flow](tuning_data_flow.md). Blue capsules show **data**, green rectangles show **experiments**, lavender rectangles show **processing notebooks**, and pale amber capsules show **manuscript figures and tables**.
+The numbered stages follow [Tuning data flow](tuning_data_flow_unconn.md). Blue capsules show **data**, green rectangles show **experiments**, lavender rectangles show **processing notebooks**, and pale amber capsules show **manuscript figures and tables**.
 
 Within each run, the five-digit `<JOB>` pairs a config in `cfg` with a measurement in `results`. Each 20 × 20 scan uses IDs `00000`–`00399`. The fine scan can skip jobs with no valid population.
 
@@ -42,15 +42,15 @@ flowchart TD
     tableS3(["<b>Table S3</b><br/>Selected background rates by population"])
     subgraph validation[" "]
         targets(["<b>Target rates</b><br/><i>target_state_1.csv</i> in the validation directory"])
-        validate["<b>5. Validate all-surrogate cortex</b><br/><i>exp_configs/<b>batch_rxbkg_state1_mech1</b>/</i><br/><b>net_newsec_ee_fade_var_seed</b><br/><i>exp_cfg.py</i> — ctx_unconn, 36 cortical populations<br/><i>batch_params.py</i> — 15 seeds, 1000–1014"]
-        trials(["<b>Firing rates over 7–10 s — 15 trials</b><br/><i>exp_results/<b>batch_rxbkg_state1_mech1</b>/<b>net_newsec_ee_fade_var_seed</b>/</i><br/><b>exp_ctx_unconn_nseed_15_t_7.0_10.0_wmult_0.25_ee_0.5</b><br/>`results/result_&lt;JOB&gt;_seed_&lt;SEED&gt;.json`<br/>15 JSON — IDs 00000–00014, seeds 1000–1014"])
-        compare["<b>Calculate signed errors for each population and trial</b><br/><i>exp_configs/<b>batch_rxbkg_state1_mech1</b>/<b>net_newsec_ee_fade_var_seed</b>/</i><br/><i>compare_rates.ipynb</i> — measured rate − target rate"]
-        cortexPlot(["<b>Fig. 3C — blue boxplots</b><br/>32 cortical populations"])
-        table(["<b>Table S5 — All-surr.</b><br/>36 populations — mean ± sample SD"])
+        validate["<b>5. Validate all-surrogate cortex and thalamus</b><br/><i>exp_configs/<b>batch_rxbkg_state1_mech1</b>/</i><br/><b>net_newsec_ee_fade_var_seed</b><br/><i>exp_cfg.py</i> — set EXP_LABEL and active populations<br/><b>ctx_unconn</b> — 36 cortical populations<br/><b>thal_unconn</b> — 7 thalamic populations<br/><i>batch_params.py</i> — 15 seeds per run, 1000–1014"]
+        trials(["<b>Firing rates over 7–10 s — 15 trials per run</b><br/><i>exp_results/<b>batch_rxbkg_state1_mech1</b>/<b>net_newsec_ee_fade_var_seed</b>/</i><br/>`exp_&lt;EXP_LABEL&gt;_nseed_15_t_7.0_10.0_wmult_0.25_ee_0.5`<br/>`results/result_&lt;JOB&gt;_seed_&lt;SEED&gt;.json`<br/>15 JSON per run — IDs 00000–00014, seeds 1000–1014"])
+        compare["<b>Calculate signed errors for each population and trial</b><br/>Measured rate − target rate<br/><i>net_newsec_ee_fade_var_seed/compare_rates.ipynb</i> — cortex<br/><i>net_newsec_ctrl_var_seed/compare_ctrl_res.ipynb</i> — thalamus"]
+        validationPlots(["<b>Blue boxplots</b><br/><b>Fig. 3C</b> — 32 cortical populations shown<br/><b>Fig. 5D</b> — 7 thalamic populations"])
+        table(["<b>All-surr. — mean ± sample SD</b><br/><b>Table S5</b> — 36 cortical populations<br/><b>Table S6</b> — 7 thalamic populations"])
 
         targets --> validate
-        validate --> trials --> compare --> cortexPlot
-        targets --> compare
+        validate --> trials --> compare --> validationPlots
+        targets -->|Same target rates| compare
         compare --> table
     end
 
@@ -65,12 +65,12 @@ flowchart TD
     classDef processing fill:#f1ebf8,stroke:#795395,stroke-width:2px,color:#182230
     classDef manuscript fill:#fff0d4,stroke:#a47939,stroke-width:2px,color:#30261a
     class coarseJobs,coarseCfg,coarseRates,regions,regionFolder,fineJobs,fineCfg,fineRates,selected,combined,targets,trials data
-    class coarseMap,tableS7,tableS3,cortexPlot,table manuscript
+    class coarseMap,tableS7,tableS3,validationPlots,table manuscript
     class coarse,fine,validate experiment
     class fit,select,compare processing
 ```
 
-Both scans read surrogate input rates from `target_state_1.csv` in their experiment directories. The scan settings determine the background rates `rxe` and `rxi`. The selector reads the copied region JSONs, targets, and weights from the fine-scan directory. For validation, the experiment and `compare_rates.ipynb` both use the validation experiment's `target_state_1.csv`.
+Both scans read surrogate input rates from `target_state_1.csv` in their experiment directories. The scan settings determine the background rates `rxe` and `rxi`. The selector reads the copied region JSONs, targets, and weights from the fine-scan directory. In validation, each analysis notebook reads `target_state_1.csv` from its own directory.
 
 ## File locations
 
@@ -83,10 +83,11 @@ The diagram uses the paths read by the notebooks. The run directory templates be
 
 | Stage | Files and directories |
 | --- | --- |
-| 1. Coarse scan | Experiment files in [`exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_rxe_rxi/`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_rxe_rxi/). Job JSONs in each [saved coarse run](tuning_data_flow.md#coarse-scan-run-directories). |
+| 1. Coarse scan | Experiment files in [`exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_rxe_rxi/`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_rxe_rxi/). Job JSONs in each [saved coarse run](tuning_data_flow_unconn.md#coarse-scan-run-directories). |
 | 2. Region fitting | [`exp_configs/batch_rxbkg_unconn_state1_mech1/proc_batch.ipynb`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/proc_batch.ipynb) writes `regions_<EXP_LABEL>.json` alongside each coarse run's `cfg/` and `results/`. Thalamic fits also use `target_state_1.csv` from the coarse config directory. |
-| 3. Fine scan | Experiment files and the copied `regions/` directory in [`exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_drxe_rxi/`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_drxe_rxi/). Job JSONs in each [saved fine run](tuning_data_flow.md#fine-scan-run-directories). |
-| 4. Rate selection | [`exp_configs/batch_rxbkg_unconn_state1_mech1/select_rx_points.ipynb`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/select_rx_points.ipynb) also reads `target_state_1.csv` and `wx_target_psp_0.5_soma_mech1_vrest_pyr_-70.json` from the fine-scan config directory. It writes [the two selection directories](tuning_data_flow.md#tables-and-model-handoff) alongside the fine runs, with `rx_sel.csv`, `rx_sel_info.json`, and `map_figs/` in each. |
-| 5. Cortical validation | `exp_cfg.py`, `batch_params.py`, the combined CSV, `target_state_1.csv`, and `compare_rates.ipynb` are in [`exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/`](../../exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/). The [saved validation run](tuning_data_flow.md#saved-results-1) contains the 15 trial summaries. |
+| 3. Fine scan | Experiment files and the copied `regions/` directory in [`exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_drxe_rxi/`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/pops_inpsur_newsec_var_drxe_rxi/). Job JSONs in each [saved fine run](tuning_data_flow_unconn.md#fine-scan-run-directories). |
+| 4. Rate selection | [`exp_configs/batch_rxbkg_unconn_state1_mech1/select_rx_points.ipynb`](../../exp_configs/batch_rxbkg_unconn_state1_mech1/select_rx_points.ipynb) also reads `target_state_1.csv` and `wx_target_psp_0.5_soma_mech1_vrest_pyr_-70.json` from the fine-scan config directory. It writes [the two selection directories](tuning_data_flow_unconn.md#tables-and-model-handoff) alongside the fine runs, with `rx_sel.csv`, `rx_sel_info.json`, and `map_figs/` in each. |
+| 5. All-surrogate validation | Both runs use [`exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/`](../../exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/). In the validation run path, `<EXP_LABEL>` is `ctx_unconn` for cortex or `thal_unconn` for thalamus. The [figure data map](../paper_figure_data_oct19/figure_data_map.md#exact-experiment-folders) gives both saved run paths. |
+| Validation plots | Cortex uses [`net_newsec_ee_fade_var_seed/compare_rates.ipynb`](../../exp_configs/batch_rxbkg_state1_mech1/net_newsec_ee_fade_var_seed/compare_rates.ipynb). Thalamus uses [`net_newsec_ctrl_var_seed/compare_ctrl_res.ipynb`](../../exp_configs/batch_rxbkg_state1_mech1/net_newsec_ctrl_var_seed/compare_ctrl_res.ipynb). Both paths are relative to `exp_configs/batch_rxbkg_state1_mech1`. |
 
-The manuscript's Fig. 2C uses a different contour and marker from the archived selector output. Fig. 2E matches a separate cortical validation run with a 6–10 s rate window. [Fig. 2C comparison](tuning_data_flow.md#fig-2c--it5a-rate-map) · [Fig. 2D–E validation](tuning_data_flow.md#fig-2de--validation-with-fixed-background-rates)
+The manuscript's Fig. 2C uses a different contour and marker from the archived selector output. Fig. 2E matches a separate cortical validation run with a 6–10 s rate window. [Fig. 2C comparison](tuning_data_flow_unconn.md#fig-2c--it5a-rate-map) · [Fig. 2D–E validation](tuning_data_flow_unconn.md#fig-2de--validation-with-fixed-background-rates)
