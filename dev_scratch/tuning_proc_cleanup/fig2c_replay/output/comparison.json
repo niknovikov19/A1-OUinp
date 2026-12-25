@@ -1,0 +1,52 @@
+{
+  "notebook_sha256": "1c8e9bb1f8d85564da53370128887eff350f7285a3880da9f625d2feaaeb444d",
+  "scan_jobs": 366,
+  "finite_IT5A_rates": 366,
+  "target_Hz": 5.0,
+  "n_grid": 200,
+  "sm_win": 21,
+  "contour_vertices": 261,
+  "selection": {
+    "id_sel": 130,
+    "offset_and_rxi_Hz": [
+      -2571.818036616161,
+      2081.256281407035
+    ],
+    "rxe_and_rxi_Hz": [
+      8705.229125801432,
+      2081.256281407035
+    ],
+    "rounded_rxe_and_rxi_Hz": [
+      8705,
+      2081
+    ],
+    "matches_archived_selection": true,
+    "matches_model_csv": true
+  },
+  "manuscript_marker": {
+    "estimated_offset_and_rxi_Hz": [
+      -3620.2288329519456,
+      2278.8889304273057
+    ],
+    "rate_on_replayed_map_Hz": {
+      "raw": 1.6854028658476001,
+      "smoothed": 1.7418086706922946
+    },
+    "nearest_replayed_contour_vertex_offset_and_rxi_Hz": [
+      -2643.0646626687135,
+      2407.2361809045224
+    ]
+  },
+  "manuscript_contour_median_heatmap_rate_from_colorbar_Hz": 1.942857142857143,
+  "manuscript_reconstruction_candidate": {
+    "filter": "box",
+    "sm_win": 71,
+    "target_Hz": 2,
+    "offset_and_rxi_Hz": [
+      -3616.96958832834,
+      2281.859296482412
+    ],
+    "marker_distance_in_map_coordinates_Hz": 4.409733554063229,
+    "contour_vertex_rms_distance_in_map_coordinates_Hz": 13.862020048522627
+  }
+}

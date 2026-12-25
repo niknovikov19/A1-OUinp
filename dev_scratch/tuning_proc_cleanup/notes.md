@@ -35,6 +35,20 @@ Trace the pipeline first. Review the trace and settle the open decisions before 
 
 - `dev_scratch/paper_figure_data_oct19/` links results reported in the paper to their experiment configurations. Use it to trace paper results back to the runs that produced them.
 
-## Pending access
+### Fig. 2C cross-check
 
-- Access to `sim_data_analyzer` will be provided later. Use it for simulation result analysis where possible.
+| Source | IT5A `rxe`, `rxi` (Hz) |
+| --- | --- |
+| `rxsel_ctx_sm_21/rx_sel_info.json` | 8705.23, 2081.26 before rounding |
+| `rxsel_ctx_sm_21/rx_sel.csv`, local and HPC | 8705, 2081 |
+| Table S3 and all 18 experiment copies of `rx_bkg_mid_sm_ctx21_thal41.csv` | 8705, 2081 |
+| Four older `rx_bkg_mid_sm_21.csv` files containing IT5A | 8705, 2081 |
+| [Saved configs](../paper_figure_data_oct19/data/snapshots/) for `ctx_surr`, `ctx_full`, `ctx_ee_surr`, `ctx_ee_fade`, `a1_errors`, and `a1_example` | 8705, 2081 in `simConfig.bkg_spike_inputs.IT5A` |
+
+- **Population check** The manuscript panel spans about −6.1 to 0 kHz in horizontal offset and 0 to 5.0 kHz in inhibitory rate. Measured horizontal positions of the four missing-data steps are approximately −5.28, −3.99, −3.05, and −1.77 kHz. The IT5A geometry and 20 × 20 grid predict −5.30, −4.01, −3.05, and −1.77 kHz. IT5B has a 6.73 kHz width, and IT6 and SOM4 have different mask boundaries.
+- **Notebook replay** The original selector reproduces the archived 5 Hz contour midpoint at `(δe, rxi) = (−2.572, 2.081)` kHz. The manuscript dot is at about `(−3.620, 2.279)` kHz, where the smoothed selection map gives 1.74 Hz.
+- **Figure reconstruction** The manuscript colorbar gives about 2 Hz along the plotted line. The same IT5A grid with the notebook's box filter, `sm_win = 71`, and a 2 Hz contour reproduces the raster contour and marker to about one pixel. See the [replay and comparison](fig2c_replay/README.md). ***The original Fig. 2C export has yet to be traced.***
+
+## Analysis dependency
+
+- `sim_data_analyzer` is available in the sibling repository `../sim_data_analyzer`. The Fig. 2C replay uses it to collect the saved fine-run metrics.
